@@ -1,0 +1,71 @@
+{
+  "events": [
+    {
+      "id": 1,
+      "title": "Congreso de Innovación y Tecnología",
+      "category": "Conferencia",
+      "date": "2027-01-20",
+      "time": "09:00",
+      "location": "Auditorio principal",
+      "description": "Encuentro académico sobre transformación digital, inteligencia artificial e innovación.",
+      "capacity": 120,
+      "status": "Activo"
+    },
+    {
+      "id": 2,
+      "title": "Taller de Desarrollo con React",
+      "category": "Taller",
+      "date": "2027-01-24",
+      "time": "15:00",
+      "location": "Laboratorio de cómputo 2",
+      "description": "Sesión práctica para crear interfaces web con componentes reutilizables.",
+      "capacity": 35,
+      "status": "Activo"
+    },
+    {
+      "id": 3,
+      "title": "Seminario de Investigación Universitaria",
+      "category": "Seminario",
+      "date": "2027-02-02",
+      "time": "10:30",
+      "location": "Sala de grados",
+      "description": "Buenas prácticas para formular y presentar proyectos de investigación.",
+      "capacity": 80,
+      "status": "Activo"
+    }
+  ],
+  "participants": [
+    {
+      "id": 1,
+      "name": "María Quispe",
+      "email": "maria@example.com",
+      "career": "Ingeniería de Sistemas"
+    },
+    {
+      "id": 2,
+      "name": "Carlos Huamán",
+      "email": "carlos@example.com",
+      "career": "Administración"
+    },
+    {
+      "name": "Hector Lopez",
+      "email": "lopez24@hotmail.com",
+      "career": "derecho",
+      "id": 3
+    }
+  ],
+  "registrations": [
+    {
+      "id": 1,
+      "eventId": 1,
+      "participantId": 1,
+      "registeredAt": "2026-12-01"
+    },
+    {
+      "eventId": 3,
+      "participantId": 3,
+      "registeredAt": "2026-12-09",
+      "id": 2
+    }
+  ]
+}

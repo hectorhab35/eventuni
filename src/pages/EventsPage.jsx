@@ -1,0 +1,27 @@
+import { useEffect, useMemo, useState } from 'react';
+import EventCard from '../components/EventCard';
+import EventForm from '../components/EventForm';
+import RegistrationForm from '../components/RegistrationForm';
+import { createEvent, deleteEvent, getEvents, updateEvent } from '../api/events';
+import { createRegistration, getParticipants, getRegistrations } from '../api/participants';
+
+export default function EventsPage() {
+  const [events, setEvents] = useState([]); const [participants, setParticipants] = useState([]); const [registrations, setRegistrations] = useState([]);
+  const [search, setSearch] = useState(''); const [category, setCategory] = useState('Todos');
+  const [modal, setModal] = useState(null); const [editing, setEditing] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
+  const refresh = async () => { setLoading(true); setError(''); try { const [e,p,r] = await Promise.all([getEvents(), getParticipants(), getRegistrations()]); setEvents(e); setParticipants(p); setRegistrations(r); } catch { setError('No se pudo conectar con el servicio. Verifica que la API esté iniciada en el puerto 3001.'); } finally { setLoading(false); } };
+  useEffect(() => { refresh(); }, []);
+  const filtered = useMemo(() => events.filter(e => (category === 'Todos' || e.category === category) && `${e.title} ${e.description} ${e.location}`.toLowerCase().includes(search.toLowerCase())), [events, category, search]);
+  const saveEvent = async data => { try { if (editing) await updateEvent(editing.id, data); else await createEvent(data); setModal(null); setEditing(null); await refresh(); } catch { setError('No se pudo guardar el evento.'); } };
+  const removeEvent = async id => { if (!window.confirm('¿Deseas eliminar este evento?')) return; try { await deleteEvent(id); await refresh(); } catch { setError('No se pudo eliminar el evento.'); } };
+  const saveRegistration = async data => { try { const exists = registrations.some(r => r.eventId === data.eventId && r.participantId === data.participantId); if (exists) { setError('Este participante ya está inscrito en el evento.'); return; } const event = events.find(e => e.id === data.eventId); const count = registrations.filter(r => r.eventId === data.eventId).length; if (count >= event.capacity) { setError('El evento alcanzó su capacidad máxima.'); return; } await createRegistration(data); setModal(null); await refresh(); } catch { setError('No se pudo completar la inscripción.'); } };
+  return <>
+    <section className="hero-section"><div><span className="eyebrow">CAMPUS · ACTIVIDADES ACADÉMICAS</span><h1>Conecta, aprende y<br/><span>participa.</span></h1><p>Encuentra conferencias, talleres y seminarios de la comunidad universitaria.</p></div><div className="hero-symbol">✦</div></section>
+    <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 section-heading"><div><p className="eyebrow mb-1">AGENDA UNIVERSITARIA</p><h2>Próximos eventos</h2><p className="text-secondary mb-0">Explora las actividades disponibles e inscríbete.</p></div><button className="btn btn-primary" onClick={() => { setEditing(null); setModal('event'); }}>＋ Crear evento</button></div>
+    {error && <div className="alert alert-warning">{error}<button className="btn-close float-end" onClick={() => setError('')} aria-label="Cerrar" /></div>}
+    <div className="filter-bar"><input className="form-control search-input" placeholder="Buscar por nombre, descripción o lugar..." value={search} onChange={e => setSearch(e.target.value)} aria-label="Buscar eventos"/><select className="form-select category-select" value={category} onChange={e => setCategory(e.target.value)} aria-label="Filtrar categoría"><option>Todos</option><option>Conferencia</option><option>Taller</option><option>Seminario</option></select></div>
+    {loading ? <p className="text-secondary">Cargando eventos...</p> : filtered.length ? <div className="row g-4">{filtered.map(event => <div className="col-md-6 col-xl-4" key={event.id}><EventCard event={event} enrolledCount={registrations.filter(r => r.eventId === event.id).length} onEdit={e => { setEditing(e); setModal('event'); }} onDelete={removeEvent} onEnroll={e => setModal({type:'registration', event:e})}/></div>)}</div> : <div className="empty-state">No se encontraron eventos con esos criterios.</div>}
+    {modal === 'event' && <div className="modal-backdrop-custom" role="presentation"><div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="d-flex justify-content-between align-items-center mb-3"><h3 id="event-modal-title">{editing ? 'Editar evento' : 'Crear evento'}</h3><button className="btn-close" onClick={() => setModal(null)} aria-label="Cerrar" /></div><EventForm initial={editing} onSave={saveEvent} onCancel={() => setModal(null)}/></div></div>}
+    {modal?.type === 'registration' && <div className="modal-backdrop-custom" role="presentation"><div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="registration-title"><div className="d-flex justify-content-between align-items-center mb-3"><h3 id="registration-title">Inscribir participante</h3><button className="btn-close" onClick={() => setModal(null)} aria-label="Cerrar" /></div><RegistrationForm event={modal.event} participants={participants} onSave={saveRegistration} onCancel={() => setModal(null)}/></div></div>}
+  </>;
+}
